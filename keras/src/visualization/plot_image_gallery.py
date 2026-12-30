@@ -121,8 +121,9 @@ def plot_image_gallery(
 
     batch_size = ops.shape(images)[0] if len(ops.shape(images)) == 4 else 1
 
-    rows = rows or int(math.ceil(math.sqrt(batch_size)))
-    cols = cols or int(math.ceil(batch_size // rows))
+    if not rows:
+        rows = math.ceil(batch_size / cols if cols else math.sqrt(batch_size))
+    cols = cols or math.ceil(batch_size / rows)
     num_images = rows * cols
 
     images = _extract_image_batch(images, num_images, batch_size)
@@ -170,9 +171,12 @@ def plot_image_gallery(
             current_axis = (
                 axes[row, col] if isinstance(axes, np.ndarray) else axes
             )
+            current_axis.axis("off")
+            if index >= len(images):
+                # The grid can have more cells than there are images.
+                continue
             current_axis.imshow(images[index].astype("uint8"))
             current_axis.margins(x=0, y=0)
-            current_axis.axis("off")
             title_parts = []
             if y_true is not None and index < len(y_true):
                 title_parts.append(
